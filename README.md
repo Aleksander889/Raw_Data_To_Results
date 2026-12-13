@@ -91,7 +91,6 @@ Prosjektet er organisert etter ansvarsområder for å gjøre implementasjonen ov
 Raw_Data_To_Results/
 ├── .gitignore
 ├── README.md
-├── conftest.py
 ├── main.py
 ├── pyproject.toml
 ├── requirements.txt
@@ -142,6 +141,7 @@ Raw_Data_To_Results/
 │       └── type_utils.py
 │
 └── tests/
+    ├── conftest.py
     ├── test_data/
     │   └── test_data.txt
     ├── test_dataset_loader.py
