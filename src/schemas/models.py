@@ -20,6 +20,9 @@ class ModelSummary(TypedDict):
     mean_cv_score: float
     std_cv_score: float
     generalization_gap: float
+    mean_train_accuracy: float
+    mean_cv_accuracy: float
+    std_cv_accuracy: float
     best_params: dict[str, Hyperparameter]
 
 

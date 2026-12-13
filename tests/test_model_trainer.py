@@ -7,7 +7,7 @@ from sklearn.neighbors import KNeighborsClassifier
 from sklearn.pipeline import Pipeline
 from sklearn.tree import DecisionTreeClassifier
 
-from src.config.settings import SCORING
+from src.config.settings import MODEL_REFIT_METRIC, MODEL_SCORING
 from src.dataset import DatasetSplitter
 from src.models import ModelTrainer
 
@@ -82,14 +82,14 @@ def test_scoring(
     trained_models: dict[str, GridSearchCV],
 ) -> None:
     for result in trained_models.values():
-        assert result.get_params()["scoring"] == SCORING
+        assert result.get_params()["scoring"] == MODEL_SCORING
 
 
 def test_refit_enabled(
     trained_models: dict[str, GridSearchCV],
 ) -> None:
     for result in trained_models.values():
-        assert result.get_params()["refit"] is True
+        assert result.get_params()["refit"] == MODEL_REFIT_METRIC
 
 
 def test_train_score_enabled(
@@ -114,7 +114,7 @@ def test_baseline_parameters(
 def test_summary_shape(
     model_summary: pd.DataFrame,
 ) -> None:
-    assert model_summary.shape == (4, 6)
+    assert model_summary.shape == (4, 9)
 
 
 def test_summary_columns(
@@ -126,6 +126,9 @@ def test_summary_columns(
         "mean_cv_score",
         "std_cv_score",
         "generalization_gap",
+        "mean_train_accuracy",
+        "mean_cv_accuracy",
+        "std_cv_accuracy",
         "best_params",
     ]
 
@@ -203,3 +206,42 @@ def test_best_model_before_training(
 
     with pytest.raises(RuntimeError):
         untrained.get_best_model()
+
+
+def test_train_accuracy_range(
+    model_summary: pd.DataFrame,
+) -> None:
+    assert model_summary["mean_train_accuracy"].between(0, 1).all()
+
+
+def test_cv_accuracy_range(
+    model_summary: pd.DataFrame,
+) -> None:
+    assert model_summary["mean_cv_accuracy"].between(0, 1).all()
+
+
+def test_accuracy_standard_deviation(
+    model_summary: pd.DataFrame,
+) -> None:
+    assert model_summary["std_cv_accuracy"].between(0, 0.5).all()
+
+
+@pytest.mark.parametrize(
+    "model_name",
+    ["baseline", "knn", "perceptron", "decision_tree"],
+)
+def test_accuracy_from_best_configuration(
+    trained_models: dict[str, GridSearchCV],
+    model_summary: pd.DataFrame,
+    model_name: str,
+) -> None:
+    result = trained_models[model_name]
+
+    expected = float(result.cv_results_["mean_test_accuracy"][result.best_index_])
+
+    actual = model_summary.loc[
+        model_summary["model"] == model_name,
+        "mean_cv_accuracy",
+    ].item()
+
+    assert actual == pytest.approx(expected)

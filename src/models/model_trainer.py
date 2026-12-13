@@ -12,7 +12,12 @@ from src.config.hyperparameters import (
     KNN_PARAMS,
     PERCEPTRON_PARAMS,
 )
-from src.config.settings import CV_FOLDS, RANDOM_STATE, SCORING
+from src.config.settings import (
+    CV_FOLDS,
+    MODEL_REFIT_METRIC,
+    MODEL_SCORING,
+    RANDOM_STATE,
+)
 from src.preprocessing.dataset_preprocessor import DatasetPreprocessor
 from src.schemas.models import ModelSummary, ParameterGrid
 
@@ -74,9 +79,9 @@ class ModelTrainer:
             estimator=pipeline,
             param_grid=param_grid,
             cv=self.cv,
-            scoring=SCORING,
+            scoring=MODEL_SCORING,
             return_train_score=True,
-            refit=True,
+            refit=MODEL_REFIT_METRIC,
             n_jobs=-1,
             error_score="raise",
         )
@@ -109,33 +114,45 @@ class ModelTrainer:
         if not self.results:
             raise RuntimeError("Models must be trained first")
 
-        rows: list[ModelSummary] = []
+        summaries: list[ModelSummary] = []
 
-        for name, result in self.results.items():
-            best_index: int = result.best_index_
+        for model_name, result in self.results.items():
+            best_index = result.best_index_
+            cv_results = result.cv_results_
 
-            mean_train_score: float = float(
-                result.cv_results_["mean_train_score"][best_index],
+            mean_train_score = float(
+                cv_results[f"mean_train_{MODEL_REFIT_METRIC}"][best_index]
             )
 
-            mean_cv_score: float = float(result.best_score_)
-
-            std_cv_score: float = float(
-                result.cv_results_["std_test_score"][best_index],
+            mean_cv_score = float(
+                cv_results[f"mean_test_{MODEL_REFIT_METRIC}"][best_index]
             )
 
-            rows.append(
-                {
-                    "model": name,
-                    "mean_train_score": mean_train_score,
-                    "mean_cv_score": mean_cv_score,
-                    "std_cv_score": std_cv_score,
-                    "generalization_gap": mean_train_score - mean_cv_score,
-                    "best_params": result.best_params_,
-                }
+            std_cv_score = float(
+                cv_results[f"std_test_{MODEL_REFIT_METRIC}"][best_index]
             )
 
-        return pd.DataFrame(rows)
+            mean_train_accuracy = float(cv_results["mean_train_accuracy"][best_index])
+
+            mean_cv_accuracy = float(cv_results["mean_test_accuracy"][best_index])
+
+            std_cv_accuracy = float(cv_results["std_test_accuracy"][best_index])
+
+            summary: ModelSummary = {
+                "model": model_name,
+                "mean_train_score": mean_train_score,
+                "mean_cv_score": mean_cv_score,
+                "std_cv_score": std_cv_score,
+                "generalization_gap": mean_train_score - mean_cv_score,
+                "mean_train_accuracy": mean_train_accuracy,
+                "mean_cv_accuracy": mean_cv_accuracy,
+                "std_cv_accuracy": std_cv_accuracy,
+                "best_params": result.best_params_,
+            }
+
+            summaries.append(summary)
+
+        return pd.DataFrame(summaries)
 
     def get_best_model(self) -> Pipeline:
         if not self.results:

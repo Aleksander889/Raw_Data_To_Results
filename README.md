@@ -21,7 +21,8 @@
 9. [Reproduserbarhet](#9-reproduserbarhet)
 10. [Avhengigheter](#10-avhengigheter)
 11. [Begrensninger](#11-begrensninger)
-12. [Referanser](#12-referanser)
+12. [Bruk av kunstig intelligens](#12-bruk-av-kunstig-intelligens)
+13. [Referanser](#13-referanser)
 
 ---
 
@@ -323,24 +324,34 @@ Preprocessing tilpasses treningsdataene innenfor hver kryssvalideringsfold for �
 ### 6.3 Modelltrening
 
 Modellene trenes og optimaliseres ved hjelp av `GridSearchCV`.
+Modelltreningen benytter multi-metric scoring, der både Macro-F1
+og accuracy beregnes for hver hyperparameterkombinasjon.
 
-Følgende konfigurasjon benyttes i den ordinære modelltreningen:
+Macro-F1 benyttes som primær metrikk for modellseleksjon.
+Accuracy rapporteres som en supplerende metrikk for sammenligning
+med den endelige evalueringen på testsettet.
 
 | Parameter | Verdi |
 |---|---|
 | Kryssvalidering | StratifiedKFold |
 | Antall folds | 5 |
-| Scoring | Macro-F1 |
+| Scoring | Macro-F1 og accuracy |
+| Primær modellseleksjonsmetrikk | Macro-F1 |
 | Random state | 42 |
 | Shuffle | True |
-| Refit | True |
+| Refit | f1_macro |
 | Return train score | True |
+
+Begge metrikkene rapporteres for den samme hyperparameterkombinasjonen,
+valgt på grunnlag av høyest gjennomsnittlig Macro-F1.
 
 Hyperparameterkombinasjonene er definert i:
 
-```text
-src/config/hyperparameters.py
-```
+`src/config/hyperparameters.py`
+
+Scoring-konfigurasjonen er definert i:
+
+`src/config/settings.py`
 
 ### 6.4 Preprocessing-eksperimenter
 
@@ -372,22 +383,38 @@ Feilklassifiserte observasjoner eksporteres separat for videre analyse.
 
 ## 7. Resultater
 
-Resultatene fra modelltreningen, preprocessing-eksperimentene og den endelige evalueringen presenteres gjennom figurer og eksporterte resultattabeller.
+Resultatene fra modelltreningen, preprocessing-eksperimentene
+og den endelige evalueringen presenteres gjennom figurer og
+eksporterte resultattabeller.
 
-### 7.1 Modelltrening
+### 7.1 Modelltrening – Macro-F1
 
-Følgende resultater ble registrert ved kryssvalidering på treningssettet:
+Følgende resultater ble registrert ved femfolds stratifisert
+kryssvalidering på treningssettet:
 
-| Modell | Gjennomsnittlig train F1 | Gjennomsnittlig CV F1 | CV-standardavvik |
+| Modell | Mean train F1 | Mean CV F1 | CV-standardavvik | Generalization gap |
+|---|---:|---:|---:|---:|
+| Baseline | 0,384615 | 0,384615 | 0,000000 | 0,000000 |
+| k-NN | 0,981017 | 0,977093 | 0,019602 | 0,003923 |
+| Perceptron | 0,998326 | 0,996693 | 0,006613 | 0,001633 |
+| Decision Tree | 0,996656 | 0,983244 | 0,018416 | 0,013412 |
+
+Perceptron oppnådde høyest gjennomsnittlig Macro-F1 ved
+kryssvalidering og ble derfor valgt for endelig evaluering.
+
+### 7.2 Modelltrening – Accuracy
+
+| Modell | Mean train accuracy | Mean CV accuracy | CV-standardavvik |
 |---|---:|---:|---:|
-| Baseline | 0,384615 | 0,384615 | 0,000000 |
-| k-NN | 0,981017 | 0,977093 | 0,019602 |
-| Perceptron | 0,998326 | 0,996693 | 0,006613 |
-| Decision Tree | 0,996656 | 0,983244 | 0,018416 |
+| Baseline | 0,625000 | 0,625000 | 0,000000 |
+| k-NN | 0,982031 | 0,978125 | 0,018750 |
+| Perceptron | 0,998437 | 0,996875 | 0,006250 |
+| Decision Tree | 0,996875 | 0,984375 | 0,017116 |
 
-Perceptron oppnådde høyest gjennomsnittlig Macro-F1 ved kryssvalidering.
+Accuracy er beregnet for de samme hyperparameterkombinasjonene
+som ble valgt på grunnlag av Macro-F1.
 
-### 7.2 Evaluering på testsettet
+### 7.3 Evaluering på testsettet
 
 | Metrikk | Resultat |
 |---|---:|
@@ -398,9 +425,35 @@ Perceptron oppnådde høyest gjennomsnittlig Macro-F1 ved kryssvalidering.
 | Korrekt klassifiserte observasjoner | 78 av 80 |
 | Feilklassifiserte observasjoner | 2 av 80 |
 
-Resultatene gjelder det benyttede datasettet og forsøksoppsettet. De skal ikke tolkes som dokumentasjon på klinisk anvendbarhet.
+### 7.4 Sammenligning med baseline og kryssvalidering
 
-En mer omfattende analyse og drøfting av resultatene presenteres i den tilhørende fagrapporten.
+| Metrikk | Baseline | Perceptron |
+|---|---:|---:|
+| CV accuracy | 62,50 % | 99,69 % |
+| Test accuracy | 62,50 % | 97,50 % |
+| CV Macro-F1 | 38,46 % | 99,67 % |
+| Test Macro-F1 | 38,46 % | 97,30 % |
+
+Baselinens testresultater er analytisk utledet fra testsettets
+klassefordeling og modellens majority-class-strategi.
+
+Perceptron oppnådde en test accuracy som var 35 prosentpoeng
+høyere enn baseline. Forskjellen mellom gjennomsnittlig
+CV accuracy og test accuracy var 2,19 prosentpoeng.
+
+Forskjellen mellom gjennomsnittlig CV Macro-F1 og test Macro-F1
+var 2,37 prosentpoeng.
+
+De supplerende CV accuracy-resultatene ble generert utelukkende
+fra treningsdataene, uten å gjenta den endelige testsettevalueringen
+eller endre modellseleksjonen.
+
+Resultatene gjelder det benyttede datasettet og forsøksoppsettet.
+De skal ikke tolkes som dokumentasjon på klinisk anvendbarhet.
+
+En mer omfattende analyse og drøfting av resultatene presenteres
+i den tilhørende fagrapporten.
+
 
 ## 8. Testing og kvalitetssikring
 
@@ -466,15 +519,20 @@ ruff format --check .
 | Kontroll | Resultat |
 |---|---:|
 | Testmoduler | 12 |
-| Automatiserte testtilfeller | 224 |
-| Beståtte tester | 224 |
+| Automatiserte testtilfeller | 231 |
+| Beståtte tester | 231 |
 | Feilede tester | 0 |
 | Beståttandel | 100 % |
-| Statement coverage | 98,67 % |
+| Statements | 609 |
+| Statements uten dekning | 8 |
+| Branches | 74 |
+| Delvis dekkede branches | 6 |
+| Statement coverage | 98,69 % |
 | Samlet kodedekning med branch coverage | 98 % |
 | Mypy strict | Ingen feil i 43 kildefiler |
 | Ruff linting | Ingen feil |
 | Ruff formatering | Bestått |
+
 
 ### 8.6 Kodedekning per funksjonell modul
 
@@ -485,16 +543,19 @@ ruff format --check .
 | DatasetAnalyzer | 21 | 100 % |
 | DatasetCleaner | 56 | 94 % |
 | DatasetPreprocessor | 21 | 100 % |
-| ModelTrainer | 26 | 97 % |
+| ModelTrainer | 33 | 97 % |
 | PreprocessingExperiment | 18 | 96 % |
 | ModelEvaluator | 29 | 91 % |
 | DatasetPlotter | 4 | 100 % |
 | ModelPlotter | 3 | 100 % |
 | ResultExporter | 5 | 100 % |
 | TypeUtils | 17 | 100 % |
-| **Totalt** | **224** | **98 %** |
+| **Totalt** | **231** | **98 %** |
 
-Kodedekningen gjelder kildekoden under `src/`. Den dokumenterer hvilke deler av implementasjonen som er kjørt gjennom testsuiten, men er ikke alene en garanti for fravær av programvarefeil.
+Kodedekningen gjelder kildekoden under `src/`. Den dokumenterer
+hvilke deler av implementasjonen som er kjørt gjennom testsuiten,
+men er ikke alene en garanti for fravær av programvarefeil.
+
 
 ## 9. Reproduserbarhet
 
