@@ -1,0 +1,39 @@
+@relation Chronic_Kidney_Disease
+
+@attribute 'age' numeric
+@attribute 'bp'  numeric
+@attribute 'sg' {1.005,1.010,1.015,1.020,1.025}
+@attribute 'al' {0,1,2,3,4,5}  
+@attribute 'su' {0,1,2,3,4,5}  
+@attribute 'rbc' {normal,abnormal}
+@attribute 'pc' {normal,abnormal} 
+@attribute 'pcc' {present,notpresent}
+@attribute 'ba' {present,notpresent}
+@attribute 'bgr'  numeric
+@attribute 'bu' numeric
+@attribute 'sc' numeric
+@attribute 'sod' numeric
+@attribute 'pot' numeric
+@attribute 'hemo' numeric
+@attribute 'pcv' numeric
+@attribute 'wbcc' numeric
+@attribute 'rbcc' numeric
+@attribute 'htn' {yes,no}
+@attribute 'dm' {yes,no}
+@attribute 'cad' {yes,no}
+@attribute 'appet' {good,poor}
+@attribute 'pe' {yes,no} 
+@attribute 'ane' {yes,no}
+@attribute 'class' {ckd,notckd}
+
+@data
+48,80,1.020,1,0,?,normal,notpresent,notpresent,121,36,1.2,?,?,15.4,44,7800,5.2,yes,yes,no,good,no,no,ckd
+7,50,1.020,4,0,?,normal,notpresent,notpresent,?,18,0.8,?,?,11.3,38,6000,?,no,no,no,good,no,no,ckd
+45,70,1.010,2,0,?,normal,notpresent,notpresent,113,93,2.3,?,?,7.9,26,5700,?,no,no,yes,good,no,yes,ckd
+65,80,?,?,?,?,?,notpresent,notpresent,74,66,2.0,136,5.4,9.1,25,?,?,yes,yes,yes,good,yes,no,ckd
+80,70,1.015,2,2,?,normal,notpresent,notpresent,141,53,2.2,?,?,12.7,40,9600,?,yes,yes,no,poor,yes,no,ckd
+47,80,1.020,0,0,normal,normal,notpresent,notpresent,95,35,0.9,140,4.1,?,?,?,?,no,no,no,good,no,no,notckd
+19,80,1.020,0,0,normal,normal,notpresent,notpresent,107,23,0.7,141,4.2,14.4,44,?,?,no,no,no,good,no,no,notckd
+40,80,1.020,0,0,normal,normal,notpresent,notpresent,119,15,0.7,150,4.9,?,?,?,?,no,no,no,good,no,no,notckd
+30,60,1.020,0,0,normal,normal,notpresent,notpresent,138,15,1.1,135,4.4,?,?,?,?,no,no,no,good,no,no,notckd
+24,80,1.020,0,0,normal,normal,notpresent,notpresent,93,46,1.0,145,3.5,?,?,10700,6.3,no,no,no,good,no,no,notckd

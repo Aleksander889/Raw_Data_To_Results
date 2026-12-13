@@ -1,0 +1,9 @@
+-r requirements.txt
+
+mypy==2.4.1
+pandas-stubs==3.1.2.261202
+pytest==9.2.0
+pytest-cov==7.1.0
+ruff==0.17.7
+scikit-learn-stubs==0.0.3
+scipy-stubs==1.18.1.1

@@ -1,0 +1,5 @@
+model,mean_train_score,mean_cv_score,std_cv_score,generalization_gap,best_params
+baseline,0.38461538461538464,0.38461538461538464,0.0,0.0,{}
+knn,0.9810166507480865,0.9770933380345145,0.019602304785721884,0.003923312713572047,"{'classifier__n_neighbors': 5, 'classifier__p': 1, 'classifier__weights': 'uniform'}"
+perceptron,0.9983262504086303,0.9966933608886592,0.006613278222681452,0.0016328895199710924,"{'classifier__alpha': 0.001, 'classifier__eta0': 1.0, 'classifier__penalty': 'l1'}"
+decision_tree,0.9966560770302806,0.9832444509858487,0.018416013906817776,0.013411626044431912,"{'classifier__criterion': 'gini', 'classifier__max_depth': 5, 'classifier__min_samples_split': 5}"
